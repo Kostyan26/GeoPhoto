@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Вход — GeoPhoto{% endblock %}
+{% block title %}Вход GeoPhoto{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
@@ -9,6 +9,11 @@
                 <h4 class="card-title mb-4">Вход</h4>
                 <form method="post">
                     {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger py-2">
+                            Неверный логин или пароль.
+                        </div>
+                    {% endif %}
                     {% for field in form %}
                         <div class="mb-3">
                             <label class="form-label">{{ field.label }}</label>
