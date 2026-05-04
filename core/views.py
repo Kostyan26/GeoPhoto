@@ -85,7 +85,7 @@ def create_post(request):
 def post_detail(request, post_id):
     post = get_object_or_404(Post, id=post_id, is_deleted=False)
     photos = post.photos.all()
-    comments = post.comments.filter(is_deleted=False).order_by('created_at')
+    comments = post.comments.filter(is_deleted=False, parent=None).order_by('created_at')
     likes_count = post.likes_count()
 
     user_liked = False
@@ -131,8 +131,12 @@ def like_post(request, post_id):
 def add_comment(request, post_id):
     post = get_object_or_404(Post, id=post_id, is_deleted=False)
     text = request.POST.get('text', '').strip()
+    parent_id = request.POST.get('parent_id')
     if text:
-        Comment.objects.create(post=post, author=request.user, text=text)
+        parent = None
+        if parent_id:
+            parent = Comment.objects.filter(id=parent_id, post=post).first()
+        Comment.objects.create(post=post, author=request.user, text=text, parent=parent)
     return redirect('post_detail', post_id=post.id)
 
 

@@ -1,6 +1,14 @@
 {% extends 'base.html' %}
 {% block title %}{{ post.title }} — GeoPhoto{% endblock %}
 
+{% block extra_css %}
+<style>
+    .carousel-item img { cursor: zoom-in; }
+    .reply-form { display: none; }
+    .reply-block { border-left: 3px solid #dee2e6; padding-left: 12px; margin-top: 8px; }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="row">
     <div class="col-md-8">
@@ -19,7 +27,9 @@
                         <img src="{{ photo.image.url }}"
                              class="d-block w-100"
                              style="max-height:500px;object-fit:contain;background:#000;"
-                             alt="Фото {{ forloop.counter }}">
+                             alt="Фото {{ forloop.counter }}"
+                             data-full="{{ photo.image.url }}"
+                             onclick="openLightbox(this.dataset.full)">
                     </div>
                 {% endfor %}
             </div>
@@ -95,6 +105,7 @@
 {% if user.is_authenticated %}
 <form method="post" action="/posts/{{ post.id }}/comment/" class="mb-4">
     {% csrf_token %}
+    <input type="hidden" name="parent_id" value="">
     <div class="mb-2">
         <textarea name="text" class="form-control" rows="2" placeholder="Написать комментарий..."></textarea>
     </div>
@@ -104,28 +115,102 @@
 
 {% for comment in comments %}
 <div class="mb-3 p-3 bg-white rounded border">
-    <div class="d-flex justify-content-between">
+    <div class="d-flex justify-content-between align-items-start">
         <div>
             <strong><a href="/profile/{{ comment.author.id }}/">{{ comment.author.username }}</a></strong>
             <span class="text-muted small ms-2">{{ comment.created_at|date:"d.m.Y H:i" }}</span>
         </div>
-        {% if user == comment.author or user.is_staff %}
-            <form method="post" action="/comments/{{ comment.id }}/delete/">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-link btn-sm text-danger p-0">Удалить</button>
-            </form>
-        {% endif %}
+        <div class="d-flex gap-2 align-items-center">
+            {% if user.is_authenticated %}
+                <button class="btn btn-link btn-sm p-0 text-secondary"
+                        onclick="toggleReply({{ comment.id }})">Ответить</button>
+            {% endif %}
+            {% if user == comment.author or user.is_staff %}
+                <form method="post" action="/comments/{{ comment.id }}/delete/">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-link btn-sm text-danger p-0">Удалить</button>
+                </form>
+            {% endif %}
+        </div>
     </div>
-    <p class="mb-0 mt-1">{{ comment.text }}</p>
+    <p class="mb-2 mt-1">{{ comment.text }}</p>
+
+    {% if user.is_authenticated %}
+    <form method="post" action="/posts/{{ post.id }}/comment/"
+          class="reply-form mt-2" id="reply-form-{{ comment.id }}">
+        {% csrf_token %}
+        <input type="hidden" name="parent_id" value="{{ comment.id }}">
+        <div class="mb-1">
+            <textarea name="text" class="form-control form-control-sm" rows="2"
+                      placeholder="Ответить {{ comment.author.username }}..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-dark btn-sm">Отправить</button>
+        <button type="button" class="btn btn-link btn-sm text-secondary"
+                onclick="toggleReply({{ comment.id }})">Отмена</button>
+    </form>
+    {% endif %}
+
+    {% with replies=comment.replies.filter %}
+    {% for reply in comment.replies.all %}
+        {% if not reply.is_deleted %}
+        <div class="reply-block mt-2">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <strong><a href="/profile/{{ reply.author.id }}/">{{ reply.author.username }}</a></strong>
+                    <span class="text-muted small ms-2">{{ reply.created_at|date:"d.m.Y H:i" }}</span>
+                </div>
+                {% if user == reply.author or user.is_staff %}
+                    <form method="post" action="/comments/{{ reply.id }}/delete/">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-link btn-sm text-danger p-0">Удалить</button>
+                    </form>
+                {% endif %}
+            </div>
+            <p class="mb-0 mt-1">{{ reply.text }}</p>
+        </div>
+        {% endif %}
+    {% endfor %}
+    {% endwith %}
 </div>
 {% empty %}
     <p class="text-muted">Комментариев пока нет.</p>
 {% endfor %}
+
+<!-- лайтбокс -->
+<div id="lightbox" onclick="closeLightbox()"
+     style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;
+            background:rgba(0,0,0,0.9);z-index:9999;cursor:zoom-out;
+            align-items:center;justify-content:center;">
+    <img id="lightbox-img" src="" style="max-width:95%;max-height:95%;object-fit:contain;">
+</div>
 {% endblock %}
 
 {% block extra_js %}
-{% if user.is_authenticated %}
 <script>
+    function openLightbox(src) {
+        document.getElementById('lightbox-img').src = src;
+        document.getElementById('lightbox').style.display = 'flex';
+    }
+
+    function closeLightbox() {
+        document.getElementById('lightbox').style.display = 'none';
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') { closeLightbox(); }
+    });
+
+    function toggleReply(commentId) {
+        var form = document.getElementById('reply-form-' + commentId);
+        if (form.style.display === 'block') {
+            form.style.display = 'none';
+        } else {
+            form.style.display = 'block';
+            form.querySelector('textarea').focus();
+        }
+    }
+
+    {% if user.is_authenticated %}
     document.getElementById('like-btn').addEventListener('click', function() {
         var btn = this;
         var postId = btn.dataset.postId;
@@ -146,6 +231,6 @@
             }
         });
     });
+    {% endif %}
 </script>
-{% endif %}
 {% endblock %}
