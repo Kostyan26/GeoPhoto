@@ -1,10 +1,10 @@
-import json
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
+from django.db.models import Count
 from .forms import RegisterForm, ProfileForm, PostForm
 from .models import UserProfile, Post, PostPhoto, Like, Comment, Category
 
@@ -29,8 +29,6 @@ def index(request):
 
 
 def markers_json(request):
-    from django.db.models import Count
-
     category_slug = request.GET.get('category')
     author_id = request.GET.get('author')
     min_likes = request.GET.get('min_likes')
