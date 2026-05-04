@@ -32,11 +32,9 @@
 
 {% block extra_js %}
 <script>
-    var map = L.map('map').setView([59.9343, 30.3351], 11);
+    var map = L.map('map', {attributionControl: false}).setView([59.9343, 30.3351], 11);
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '© OpenStreetMap contributors'
-    }).addTo(map);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
 
     var markersLayer = L.layerGroup().addTo(map);
 
@@ -60,7 +58,7 @@
                     }
                     popupHtml += '<p class="mb-1 mt-1"><strong>' + item.title + '</strong></p>';
                     popupHtml += '<small>' + item.author + '</small><br>';
-                    popupHtml += '<a href="/posts/' + item.id + '/" class="btn btn-sm btn-dark mt-1">Открыть</a>';
+                    popupHtml += '<a href="/posts/' + item.id + '/" class="btn btn-sm btn-dark mt-1" style="color:#fff">Открыть</a>';
                     popupHtml += '</div>';
                     marker.bindPopup(popupHtml);
                     markersLayer.addLayer(marker);
