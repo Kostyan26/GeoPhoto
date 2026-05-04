@@ -87,6 +87,7 @@ def post_detail(request, post_id):
     photos = post.photos.all()
     comments = post.comments.filter(is_deleted=False, parent=None).order_by('created_at')
     likes_count = post.likes_count()
+    total_comments = post.comments.filter(is_deleted=False).count()
 
     user_liked = False
     if request.user.is_authenticated:
@@ -98,6 +99,7 @@ def post_detail(request, post_id):
         'comments': comments,
         'likes_count': likes_count,
         'user_liked': user_liked,
+        'total_comments': total_comments,
     })
 
 
@@ -175,5 +177,6 @@ def edit_profile(request):
 def user_profile(request, user_id):
     from django.contrib.auth.models import User
     author = get_object_or_404(User, id=user_id)
+    UserProfile.objects.get_or_create(user=author)
     posts = author.posts.filter(is_deleted=False).order_by('-created_at')
     return render(request, 'profile/user_profile.html', {'author': author, 'posts': posts})

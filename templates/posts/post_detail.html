@@ -100,7 +100,7 @@
 </div>
 
 <hr>
-<h5 class="mb-3">Комментарии ({{ comments|length }})</h5>
+<h5 class="mb-3">Комментарии ({{ total_comments }})</h5>
 
 {% if user.is_authenticated %}
 <form method="post" action="/posts/{{ post.id }}/comment/" class="mb-4">
