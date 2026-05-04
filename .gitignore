@@ -6,3 +6,6 @@ media/
 db.sqlite3
 *.env
 .env
+.claude/
+discription.txt
+news.txt
