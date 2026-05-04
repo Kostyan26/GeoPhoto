@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Мой профиль — GeoPhoto{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center gap-3">
+        {% if user.profile.avatar %}
+            <img src="{{ user.profile.avatar.url }}"
+                 class="rounded-circle" width="64" height="64"
+                 style="object-fit:cover;" alt="Аватар">
+        {% else %}
+            <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center"
+                 style="width:64px;height:64px;font-size:24px;color:#fff;">
+                {{ user.username|first|upper }}
+            </div>
+        {% endif %}
+        <div>
+            <h4 class="mb-0">{{ user.username }}</h4>
+            {% if user.profile.bio %}
+                <p class="text-muted mb-0">{{ user.profile.bio }}</p>
+            {% endif %}
+        </div>
+    </div>
+    <a href="/profile/edit/" class="btn btn-outline-secondary btn-sm">Редактировать</a>
+</div>
+
+<h5>Мои посты ({{ posts|length }})</h5>
+
+<div class="row row-cols-1 row-cols-md-3 g-3">
+{% for post in posts %}
+    <div class="col">
+        <div class="card h-100">
+            {% with cover=post.cover_photo %}
+                {% if cover %}
+                    <img src="{{ cover.image.url }}" class="card-img-top"
+                         style="height:180px;object-fit:cover;" alt="{{ post.title }}">
+                {% endif %}
+            {% endwith %}
+            <div class="card-body">
+                <h6 class="card-title">
+                    <a href="/posts/{{ post.id }}/">{{ post.title }}</a>
+                </h6>
+                <p class="card-text text-muted small">
+                    {{ post.created_at|date:"d.m.Y" }}
+                    {% if post.category %} · {{ post.category.name }}{% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+{% empty %}
+    <p class="text-muted">Постов пока нет. <a href="/posts/create/">Добавить первый</a></p>
+{% endfor %}
+</div>
+{% endblock %}

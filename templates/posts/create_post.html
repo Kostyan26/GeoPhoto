@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block title %}Добавить точку — GeoPhoto{% endblock %}
+
+{% block extra_css %}
+<style>
+    #map-picker { height: 350px; border-radius: 8px; cursor: crosshair; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h4 class="mb-4">Добавить точку на карту</h4>
+
+<div class="row">
+    <div class="col-md-5">
+        <div id="map-picker" class="mb-3"></div>
+        <p class="text-muted small">Кликни по карте, чтобы выбрать координаты</p>
+        <div id="coords-display" class="mb-3 text-secondary"></div>
+    </div>
+    <div class="col-md-7">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.latitude }}
+            {{ form.longitude }}
+
+            <div class="mb-3">
+                <label class="form-label">Название</label>
+                <input type="text" name="title" class="form-control
+                    {% if form.title.errors %}is-invalid{% endif %}"
+                    value="{{ form.title.value|default:'' }}">
+                {% for e in form.title.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Категория</label>
+                <select name="category" class="form-select">
+                    <option value="">— не выбрано —</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat.id }}"
+                            {% if form.category.value == cat.id|stringformat:"s" %}selected{% endif %}>
+                            {{ cat.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Описание</label>
+                <textarea name="description" class="form-control" rows="3">{{ form.description.value|default:'' }}</textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Фотографии</label>
+                <input type="file" name="photos" class="form-control" multiple accept="image/*">
+            </div>
+
+            <hr>
+            <p class="text-muted">Настройки камеры (необязательно)</p>
+
+            <div class="row">
+                <div class="col-6 mb-3">
+                    <label class="form-label">Модель камеры</label>
+                    <input type="text" name="camera_model" class="form-control"
+                        value="{{ form.camera_model.value|default:'' }}">
+                </div>
+                <div class="col-6 mb-3">
+                    <label class="form-label">ISO</label>
+                    <input type="number" name="iso" class="form-control"
+                        value="{{ form.iso.value|default:'' }}">
+                </div>
+                <div class="col-6 mb-3">
+                    <label class="form-label">Выдержка</label>
+                    <input type="text" name="shutter_speed" class="form-control"
+                        placeholder="1/250" value="{{ form.shutter_speed.value|default:'' }}">
+                </div>
+                <div class="col-6 mb-3">
+                    <label class="form-label">Диафрагма</label>
+                    <input type="text" name="aperture" class="form-control"
+                        placeholder="f/2.8" value="{{ form.aperture.value|default:'' }}">
+                </div>
+                <div class="col-6 mb-3">
+                    <label class="form-label">Фокусное расстояние</label>
+                    <input type="text" name="focal_length" class="form-control"
+                        placeholder="50mm" value="{{ form.focal_length.value|default:'' }}">
+                </div>
+                <div class="col-6 mb-3">
+                    <label class="form-label">Дата/время съёмки</label>
+                    <input type="datetime-local" name="shot_at" class="form-control"
+                        value="{{ form.shot_at.value|default:'' }}">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-dark w-100">Добавить точку</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    var initLat = parseFloat('{{ form.latitude.value|default:"55.75" }}') || 55.75;
+    var initLon = parseFloat('{{ form.longitude.value|default:"37.61" }}') || 37.61;
+
+    var mapPicker = L.map('map-picker').setView([initLat, initLon], 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap'
+    }).addTo(mapPicker);
+
+    var marker = null;
+
+    // если координаты уже заданы — показать маркер
+    if (initLat !== 55.75 || initLon !== 37.61) {
+        marker = L.marker([initLat, initLon]).addTo(mapPicker);
+        document.getElementById('coords-display').textContent =
+            'Выбрано: ' + initLat.toFixed(6) + ', ' + initLon.toFixed(6);
+    }
+
+    mapPicker.on('click', function(e) {
+        var lat = e.latlng.lat;
+        var lon = e.latlng.lng;
+
+        document.querySelector('input[name="latitude"]').value = lat.toFixed(6);
+        document.querySelector('input[name="longitude"]').value = lon.toFixed(6);
+        document.getElementById('coords-display').textContent =
+            'Выбрано: ' + lat.toFixed(6) + ', ' + lon.toFixed(6);
+
+        if (marker) {
+            mapPicker.removeLayer(marker);
+        }
+        marker = L.marker([lat, lon]).addTo(mapPicker);
+    });
+</script>
+{% endblock %}

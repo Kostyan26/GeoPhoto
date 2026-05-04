@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% block title %}{{ post.title }} — GeoPhoto{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h3>{{ post.title }}</h3>
+        <p class="text-muted">
+            <a href="/profile/{{ post.author.id }}/">{{ post.author.username }}</a>
+            · {{ post.created_at|date:"d.m.Y H:i" }}
+            {% if post.category %}· {{ post.category.name }}{% endif %}
+        </p>
+
+        {% if photos %}
+        <div id="photo-carousel" class="carousel slide mb-4" data-bs-ride="false">
+            <div class="carousel-inner">
+                {% for photo in photos %}
+                    <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                        <img src="{{ photo.image.url }}"
+                             class="d-block w-100"
+                             style="max-height:500px;object-fit:contain;background:#000;"
+                             alt="Фото {{ forloop.counter }}">
+                    </div>
+                {% endfor %}
+            </div>
+            {% if photos|length > 1 %}
+                <button class="carousel-control-prev" type="button" data-bs-target="#photo-carousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#photo-carousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon"></span>
+                </button>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if post.description %}
+            <p>{{ post.description }}</p>
+        {% endif %}
+
+        <div class="d-flex align-items-center gap-3 mb-4">
+            {% if user.is_authenticated %}
+                <button id="like-btn" class="btn {% if user_liked %}btn-danger{% else %}btn-outline-danger{% endif %}"
+                        data-post-id="{{ post.id }}">
+                    ♥ <span id="likes-count">{{ likes_count }}</span>
+                </button>
+            {% else %}
+                <span class="text-muted">♥ {{ likes_count }}</span>
+            {% endif %}
+
+            {% if user == post.author or user.is_staff %}
+                <form method="post" action="/posts/{{ post.id }}/delete/"
+                      onsubmit="return confirm('Удалить пост?')">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-secondary btn-sm">Удалить пост</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header">Параметры съёмки</div>
+            <ul class="list-group list-group-flush">
+                {% if post.camera_model %}
+                    <li class="list-group-item"><strong>Камера:</strong> {{ post.camera_model }}</li>
+                {% endif %}
+                {% if post.iso %}
+                    <li class="list-group-item"><strong>ISO:</strong> {{ post.iso }}</li>
+                {% endif %}
+                {% if post.shutter_speed %}
+                    <li class="list-group-item"><strong>Выдержка:</strong> {{ post.shutter_speed }}</li>
+                {% endif %}
+                {% if post.aperture %}
+                    <li class="list-group-item"><strong>Диафрагма:</strong> {{ post.aperture }}</li>
+                {% endif %}
+                {% if post.focal_length %}
+                    <li class="list-group-item"><strong>Фокус:</strong> {{ post.focal_length }}</li>
+                {% endif %}
+                {% if post.shot_at %}
+                    <li class="list-group-item"><strong>Дата съёмки:</strong> {{ post.shot_at|date:"d.m.Y H:i" }}</li>
+                {% endif %}
+                <li class="list-group-item">
+                    <strong>Координаты:</strong>
+                    {{ post.latitude }}, {{ post.longitude }}
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<hr>
+<h5 class="mb-3">Комментарии ({{ comments|length }})</h5>
+
+{% if user.is_authenticated %}
+<form method="post" action="/posts/{{ post.id }}/comment/" class="mb-4">
+    {% csrf_token %}
+    <div class="mb-2">
+        <textarea name="text" class="form-control" rows="2" placeholder="Написать комментарий..."></textarea>
+    </div>
+    <button type="submit" class="btn btn-dark btn-sm">Отправить</button>
+</form>
+{% endif %}
+
+{% for comment in comments %}
+<div class="mb-3 p-3 bg-white rounded border">
+    <div class="d-flex justify-content-between">
+        <div>
+            <strong><a href="/profile/{{ comment.author.id }}/">{{ comment.author.username }}</a></strong>
+            <span class="text-muted small ms-2">{{ comment.created_at|date:"d.m.Y H:i" }}</span>
+        </div>
+        {% if user == comment.author or user.is_staff %}
+            <form method="post" action="/comments/{{ comment.id }}/delete/">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-link btn-sm text-danger p-0">Удалить</button>
+            </form>
+        {% endif %}
+    </div>
+    <p class="mb-0 mt-1">{{ comment.text }}</p>
+</div>
+{% empty %}
+    <p class="text-muted">Комментариев пока нет.</p>
+{% endfor %}
+{% endblock %}
+
+{% block extra_js %}
+{% if user.is_authenticated %}
+<script>
+    document.getElementById('like-btn').addEventListener('click', function() {
+        var btn = this;
+        var postId = btn.dataset.postId;
+
+        fetch('/posts/' + postId + '/like/', {
+            method: 'POST',
+            headers: {'X-CSRFToken': '{{ csrf_token }}'},
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            document.getElementById('likes-count').textContent = data.count;
+            if (data.liked) {
+                btn.classList.remove('btn-outline-danger');
+                btn.classList.add('btn-danger');
+            } else {
+                btn.classList.remove('btn-danger');
+                btn.classList.add('btn-outline-danger');
+            }
+        });
+    });
+</script>
+{% endif %}
+{% endblock %}

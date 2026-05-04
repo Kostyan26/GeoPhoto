@@ -1,0 +1,7 @@
+[
+    {"model": "core.category", "pk": 1, "fields": {"name": "Город", "slug": "city"}},
+    {"model": "core.category", "pk": 2, "fields": {"name": "Природа", "slug": "nature"}},
+    {"model": "core.category", "pk": 3, "fields": {"name": "Живопись", "slug": "painting"}},
+    {"model": "core.category", "pk": 4, "fields": {"name": "Галерея", "slug": "gallery"}},
+    {"model": "core.category", "pk": 5, "fields": {"name": "Архитектура", "slug": "architecture"}}
+]

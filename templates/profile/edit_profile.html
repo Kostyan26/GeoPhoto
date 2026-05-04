@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Редактировать профиль — GeoPhoto{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h4 class="card-title mb-4">Редактировать профиль</h4>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label">{{ field.label }}</label>
+                            {{ field }}
+                            {% for error in field.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-dark w-100">Сохранить</button>
+                </form>
+                <div class="mt-2 text-center">
+                    <a href="/profile/">Назад к профилю</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
