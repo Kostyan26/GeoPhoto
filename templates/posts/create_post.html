@@ -97,8 +97,8 @@
 
 {% block extra_js %}
 <script>
-    var initLat = parseFloat('{{ form.latitude.value|default:"55.75" }}') || 55.75;
-    var initLon = parseFloat('{{ form.longitude.value|default:"37.61" }}') || 37.61;
+    var initLat = parseFloat('{{ form.latitude.value|default:"59.9343" }}') || 59.9343;
+    var initLon = parseFloat('{{ form.longitude.value|default:"30.3351" }}') || 30.3351;
 
     var mapPicker = L.map('map-picker').setView([initLat, initLon], 12);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -108,7 +108,7 @@
     var marker = null;
 
     // если координаты уже заданы — показать маркер
-    if (initLat !== 55.75 || initLon !== 37.61) {
+    if (initLat !== 59.9343 || initLon !== 30.3351) {
         marker = L.marker([initLat, initLon]).addTo(mapPicker);
         document.getElementById('coords-display').textContent =
             'Выбрано: ' + initLat.toFixed(6) + ', ' + initLon.toFixed(6);

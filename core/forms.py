@@ -23,8 +23,13 @@ class ProfileForm(forms.ModelForm):
     class Meta:
         model = UserProfile
         fields = ['avatar', 'bio']
+        labels = {
+            'avatar': 'Аватар',
+            'bio': 'Описание профиля',
+        }
         widgets = {
-            'bio': forms.Textarea(attrs={'rows': 3}),
+            'bio': forms.Textarea(attrs={'rows': 3, 'class': 'form-control', 'placeholder': 'Расскажите о себе...'}),
+            'avatar': forms.ClearableFileInput(attrs={'class': 'form-control'}),
         }
 
 

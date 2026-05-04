@@ -149,13 +149,14 @@ def delete_comment(request, comment_id):
 
 @login_required
 def my_profile(request):
+    UserProfile.objects.get_or_create(user=request.user)
     posts = request.user.posts.filter(is_deleted=False).order_by('-created_at')
     return render(request, 'profile/my_profile.html', {'posts': posts})
 
 
 @login_required
 def edit_profile(request):
-    profile = request.user.profile
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
     if request.method == 'POST':
         form = ProfileForm(request.POST, request.FILES, instance=profile)
         if form.is_valid():
