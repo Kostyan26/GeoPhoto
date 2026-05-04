@@ -100,7 +100,7 @@
     var initLat = parseFloat('{{ form.latitude.value|default:"59.9343" }}') || 59.9343;
     var initLon = parseFloat('{{ form.longitude.value|default:"30.3351" }}') || 30.3351;
 
-    var mapPicker = L.map('map-picker').setView([initLat, initLon], 12);
+    var mapPicker = L.map('map-picker', {attributionControl: false}).setView([initLat, initLon], 12);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap'
     }).addTo(mapPicker);
