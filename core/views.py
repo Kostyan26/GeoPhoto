@@ -29,16 +29,22 @@ def index(request):
 
 
 def markers_json(request):
+    from django.db.models import Count
+
     category_slug = request.GET.get('category')
     author_id = request.GET.get('author')
+    min_likes = request.GET.get('min_likes')
 
-    posts = Post.objects.filter(is_deleted=False).select_related('author')
+    posts = Post.objects.filter(is_deleted=False).select_related('author').annotate(likes_num=Count('likes'))
 
     if category_slug:
         posts = posts.filter(category__slug=category_slug)
 
     if author_id:
         posts = posts.filter(author_id=author_id)
+
+    if min_likes:
+        posts = posts.filter(likes_num__gte=int(min_likes))
 
     data = []
     for post in posts:
@@ -51,6 +57,7 @@ def markers_json(request):
             'lon': float(post.longitude),
             'cover_url': cover_url,
             'author': post.author.username,
+            'likes': post.likes_num,
         }
         data.append(item)
 

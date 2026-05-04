@@ -3,10 +3,7 @@
 
 {% block extra_css %}
 <style>
-    #map {
-        height: 600px;
-        border-radius: 8px;
-    }
+    #map { height: 600px; border-radius: 8px; }
 </style>
 {% endblock %}
 
@@ -18,12 +15,20 @@
     {% endif %}
 </div>
 
-<div class="mb-3">
-    <select id="category-filter" class="form-select w-auto d-inline-block">
+<div class="d-flex gap-2 mb-3 flex-wrap">
+    <select id="category-filter" class="form-select w-auto">
         <option value="">Все категории</option>
         {% for cat in categories %}
             <option value="{{ cat.slug }}">{{ cat.name }}</option>
         {% endfor %}
+    </select>
+
+    <select id="rating-filter" class="form-select w-auto">
+        <option value="">Любой рейтинг</option>
+        <option value="1">1+ лайков</option>
+        <option value="5">5+ лайков</option>
+        <option value="10">10+ лайков</option>
+        <option value="25">25+ лайков</option>
     </select>
 </div>
 
@@ -38,26 +43,26 @@
 
     var markersLayer = L.layerGroup().addTo(map);
 
-    function loadMarkers(categorySlug) {
-        var url = '/api/posts/markers/';
-        if (categorySlug) {
-            url += '?category=' + categorySlug;
-        }
+    function loadMarkers() {
+        var category = document.getElementById('category-filter').value;
+        var minLikes = document.getElementById('rating-filter').value;
+
+        var url = '/api/posts/markers/?';
+        if (category) { url += 'category=' + category + '&'; }
+        if (minLikes) { url += 'min_likes=' + minLikes + '&'; }
 
         fetch(url)
-            .then(function(response) {
-                return response.json();
-            })
+            .then(function(response) { return response.json(); })
             .then(function(data) {
                 markersLayer.clearLayers();
                 data.forEach(function(item) {
                     var marker = L.marker([item.lat, item.lon]);
-                    var popupHtml = '<div style="min-width:150px">';
+                    var popupHtml = '<div style="min-width:160px">';
                     if (item.cover_url) {
-                        popupHtml += '<img src="' + item.cover_url + '" style="width:100%;height:100px;object-fit:cover;border-radius:4px" />';
+                        popupHtml += '<img src="' + item.cover_url + '" style="width:100%;height:100px;object-fit:cover;border-radius:4px">';
                     }
                     popupHtml += '<p class="mb-1 mt-1"><strong>' + item.title + '</strong></p>';
-                    popupHtml += '<small>' + item.author + '</small><br>';
+                    popupHtml += '<small class="text-muted">' + item.author + ' · ♥ ' + item.likes + '</small><br>';
                     popupHtml += '<a href="/posts/' + item.id + '/" class="btn btn-sm btn-dark mt-1" style="color:#fff">Открыть</a>';
                     popupHtml += '</div>';
                     marker.bindPopup(popupHtml);
@@ -66,13 +71,11 @@
             });
     }
 
-    loadMarkers('');
+    loadMarkers();
 
-    document.getElementById('category-filter').addEventListener('change', function() {
-        loadMarkers(this.value);
-    });
+    document.getElementById('category-filter').addEventListener('change', loadMarkers);
+    document.getElementById('rating-filter').addEventListener('change', loadMarkers);
 
-    // клик по карте → форма создания поста
     {% if user.is_authenticated %}
     map.on('click', function(e) {
         var lat = e.latlng.lat.toFixed(6);

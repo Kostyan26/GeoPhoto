@@ -20,10 +20,11 @@
         </p>
 
         {% if photos %}
-        <div id="photo-carousel" class="carousel slide mb-4" data-bs-ride="false">
+        <div id="photo-carousel" class="carousel slide mb-2" data-bs-ride="false">
             <div class="carousel-inner">
                 {% for photo in photos %}
-                    <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                    <div class="carousel-item {% if forloop.first %}active{% endif %}"
+                         data-url="{{ photo.image.url }}">
                         <img src="{{ photo.image.url }}"
                              class="d-block w-100"
                              style="max-height:500px;object-fit:contain;background:#000;"
@@ -41,6 +42,12 @@
                     <span class="carousel-control-next-icon"></span>
                 </button>
             {% endif %}
+        </div>
+        <div class="mb-4 text-end">
+            <a id="download-btn" href="{{ photos.0.image.url }}" download
+               class="btn btn-sm btn-outline-secondary">
+                ↓ Скачать фото
+            </a>
         </div>
         {% endif %}
 
@@ -199,6 +206,17 @@
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') { closeLightbox(); }
     });
+
+    // обновление ссылки скачивания при смене слайда
+    var carousel = document.getElementById('photo-carousel');
+    if (carousel) {
+        carousel.addEventListener('slid.bs.carousel', function() {
+            var active = carousel.querySelector('.carousel-item.active');
+            if (active) {
+                document.getElementById('download-btn').href = active.dataset.url;
+            }
+        });
+    }
 
     function toggleReply(commentId) {
         var form = document.getElementById('reply-form-' + commentId);
