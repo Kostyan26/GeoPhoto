@@ -8,6 +8,7 @@ import PostDetail from './pages/PostDetail'
 import CreatePost from './pages/CreatePost'
 import Profile from './pages/Profile'
 import Admin from './pages/Admin'
+import EditPost from './pages/EditPost'
 
 function ProtectedRoute({ children }) {
     const { user, loading } = useAuth()
@@ -35,6 +36,7 @@ export default function App() {
                     <Route path="/post/:id" element={<PostDetail />} />
                     <Route path="/create" element={<ProtectedRoute><CreatePost /></ProtectedRoute>} />
                     <Route path="/profile/:id" element={<Profile />} />
+                    <Route path="/post/:id/edit" element={<ProtectedRoute><EditPost /></ProtectedRoute>} />
                     <Route path="/admin" element={<StaffRoute><Admin /></StaffRoute>} />
                     <Route path="*" element={
                         <div className="text-center mt-5">

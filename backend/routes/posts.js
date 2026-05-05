@@ -137,6 +137,70 @@ router.post('/', authMiddleware, upload.array('photos', 10), async function(req,
     }
 });
 
+router.put('/:id', authMiddleware, async function(req, res) {
+    const {
+        title, description, category_id,
+        latitude, longitude,
+        camera_model, iso, shutter_speed, aperture, focal_length, shot_at,
+        tags,
+    } = req.body;
+
+    if (!title) {
+        return res.status(400).json({ error: 'Название обязательно' });
+    }
+
+    try {
+        const checkResult = await pool.query(
+            'SELECT author_id FROM posts WHERE id = $1 AND is_deleted = false',
+            [req.params.id]
+        );
+        if (checkResult.rows.length === 0) {
+            return res.status(404).json({ error: 'Пост не найден' });
+        }
+        if (req.user.id !== checkResult.rows[0].author_id && !req.user.is_staff) {
+            return res.status(403).json({ error: 'Нет прав' });
+        }
+
+        await pool.query(
+            `UPDATE posts SET
+                title=$1, description=$2, category_id=$3,
+                latitude=$4, longitude=$5,
+                camera_model=$6, iso=$7, shutter_speed=$8, aperture=$9, focal_length=$10, shot_at=$11
+             WHERE id=$12`,
+            [
+                title,
+                description || '',
+                category_id || null,
+                latitude,
+                longitude,
+                camera_model || '',
+                iso || null,
+                shutter_speed || '',
+                aperture || '',
+                focal_length || '',
+                shot_at || null,
+                req.params.id,
+            ]
+        );
+
+        await pool.query('DELETE FROM post_tags WHERE post_id = $1', [req.params.id]);
+        if (tags && tags.length > 0) {
+            const tagList = Array.isArray(tags) ? tags : [tags];
+            for (let i = 0; i < tagList.length; i++) {
+                await pool.query(
+                    'INSERT INTO post_tags (post_id, tag_id) VALUES ($1,$2) ON CONFLICT DO NOTHING',
+                    [req.params.id, tagList[i]]
+                );
+            }
+        }
+
+        res.json({ success: true });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Ошибка сервера' });
+    }
+});
+
 router.delete('/:id', authMiddleware, async function(req, res) {
     try {
         const result = await pool.query(

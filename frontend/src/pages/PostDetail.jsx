@@ -184,9 +184,14 @@ export default function PostDetail() {
                         )}
 
                         {user && (user.id === post.author_id || user.is_staff) && (
-                            <button className="btn btn-outline-secondary btn-sm" onClick={handleDeletePost}>
-                                Удалить пост
-                            </button>
+                            <>
+                                <Link to={'/post/' + id + '/edit'} className="btn btn-outline-secondary btn-sm">
+                                    Редактировать
+                                </Link>
+                                <button className="btn btn-outline-danger btn-sm" onClick={handleDeletePost}>
+                                    Удалить
+                                </button>
+                            </>
                         )}
                     </div>
                 </div>

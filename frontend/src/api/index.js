@@ -73,6 +73,15 @@ export async function createPost(formData) {
     return resp.json()
 }
 
+export async function updatePost(id, data) {
+    const resp = await fetch('/api/posts/' + id, {
+        method: 'PUT',
+        headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+    })
+    return resp.json()
+}
+
 export async function deletePost(id) {
     const resp = await fetch('/api/posts/' + id, {
         method: 'DELETE',
