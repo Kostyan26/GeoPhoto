@@ -1,0 +1,23 @@
+body {
+  background-color: #f8f9fa;
+}
+
+#map {
+  height: 600px;
+  border-radius: 8px;
+}
+
+#map-picker {
+  height: 300px;
+  border-radius: 6px;
+}
+
+.carousel-item img {
+  cursor: zoom-in;
+}
+
+.reply-block {
+  border-left: 3px solid #dee2e6;
+  padding-left: 12px;
+  margin-top: 8px;
+}
