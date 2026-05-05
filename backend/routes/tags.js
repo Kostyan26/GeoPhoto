@@ -17,10 +17,16 @@ router.post('/', authMiddleware, async function(req, res) {
     if (!name || !name.trim()) {
         return res.status(400).json({ error: 'Название тега пусто' });
     }
-    const slug = name.trim()
+    // \p{L} и \p{N} с флагом u захватывают кириллицу и любые unicode-буквы
+    let slug = name.trim()
         .toLowerCase()
         .replace(/\s+/g, '-')
-        .replace(/[^\w-]/g, '');
+        .replace(/[^\p{L}\p{N}-]/gu, '');
+
+    if (!slug) {
+        slug = 'tag-' + Date.now();
+    }
+
     try {
         const result = await pool.query(
             `INSERT INTO tags (name, slug) VALUES ($1,$2)
@@ -30,6 +36,20 @@ router.post('/', authMiddleware, async function(req, res) {
         );
         res.status(201).json(result.rows[0]);
     } catch (err) {
+        if (err.code === '23505') {
+            // конфликт слага — добавляем суффикс
+            try {
+                const result2 = await pool.query(
+                    `INSERT INTO tags (name, slug) VALUES ($1,$2)
+                     ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name
+                     RETURNING id, name, slug`,
+                    [name.trim(), slug + '-' + Date.now()]
+                );
+                return res.status(201).json(result2.rows[0]);
+            } catch (err2) {
+                return res.status(500).json({ error: 'Ошибка при создании тега' });
+            }
+        }
         console.error(err);
         res.status(500).json({ error: 'Ошибка сервера' });
     }

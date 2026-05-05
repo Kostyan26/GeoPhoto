@@ -68,4 +68,50 @@ router.get('/posts', authMiddleware, staffMiddleware, async function(req, res) {
     }
 });
 
+router.get('/comments', authMiddleware, staffMiddleware, async function(req, res) {
+    try {
+        const result = await pool.query(
+            `SELECT c.id, c.text, c.created_at,
+                    u.username AS author,
+                    p.id AS post_id, p.title AS post_title
+             FROM comments c
+             JOIN users u ON c.author_id = u.id
+             JOIN posts p ON c.post_id = p.id
+             WHERE c.is_deleted = false
+             ORDER BY c.created_at DESC
+             LIMIT 100`
+        );
+        res.json(result.rows);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Ошибка сервера' });
+    }
+});
+
+router.delete('/comments/:id', authMiddleware, staffMiddleware, async function(req, res) {
+    try {
+        await pool.query('UPDATE comments SET is_deleted = true WHERE id = $1', [req.params.id]);
+        res.json({ success: true });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Ошибка сервера' });
+    }
+});
+
+router.post('/users/:id/reset-password', authMiddleware, staffMiddleware, async function(req, res) {
+    const { new_password } = req.body;
+    if (!new_password || new_password.length < 6) {
+        return res.status(400).json({ error: 'Пароль должен быть не менее 6 символов' });
+    }
+    try {
+        const bcrypt = require('bcrypt');
+        const hash = await bcrypt.hash(new_password, 10);
+        await pool.query('UPDATE users SET password_hash = $1 WHERE id = $2', [hash, req.params.id]);
+        res.json({ success: true });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Ошибка сервера' });
+    }
+});
+
 module.exports = router;

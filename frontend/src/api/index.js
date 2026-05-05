@@ -153,3 +153,27 @@ export async function getAdminPosts() {
     })
     return resp.json()
 }
+
+export async function getAdminComments() {
+    const resp = await fetch('/api/admin/comments', {
+        headers: authHeaders(),
+    })
+    return resp.json()
+}
+
+export async function adminDeleteComment(id) {
+    const resp = await fetch('/api/admin/comments/' + id, {
+        method: 'DELETE',
+        headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+    })
+    return resp.json()
+}
+
+export async function adminResetPassword(userId, newPassword) {
+    const resp = await fetch('/api/admin/users/' + userId + '/reset-password', {
+        method: 'POST',
+        headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ new_password: newPassword }),
+    })
+    return resp.json()
+}
