@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { getMarkers, getCategories, getTags } from '../api'
 import { useAuth } from '../context/AuthContext'
 
@@ -13,6 +13,8 @@ export default function Home() {
     const [tag, setTag] = useState('')
     const [search, setSearch] = useState('')
     const [searchInput, setSearchInput] = useState('')
+    const [tagInput, setTagInput] = useState('')
+    const [showSuggestions, setShowSuggestions] = useState(false)
 
     const [categories, setCategories] = useState([])
     const [tags, setTags] = useState([])
@@ -75,61 +77,169 @@ export default function Home() {
         setSearch(searchInput)
     }
 
+    function selectTag(t) {
+        setTag(t.slug)
+        setTagInput(t.name)
+        setShowSuggestions(false)
+    }
+
+    function clearTag() {
+        setTag('')
+        setTagInput('')
+    }
+
+    const filteredSuggestions = tagInput
+        ? tags.filter(function(t) {
+            return t.name.toLowerCase().includes(tagInput.toLowerCase())
+        }).slice(0, 6)
+        : []
+
+    const suggestedTags = tags.slice(0, 5)
+
     return (
         <>
             <div className="d-flex justify-content-between align-items-center mb-3">
                 <h4 className="mb-0">Карта локаций</h4>
                 {user && (
-                    <a href="/create" className="btn btn-dark">+ Добавить точку</a>
+                    <Link to="/create" className="btn btn-dark">+ Добавить точку</Link>
                 )}
             </div>
 
-            <form className="d-flex gap-2 mb-3 flex-wrap align-items-center" onSubmit={handleSearch}>
-                <input
-                    type="text"
-                    className="form-control w-auto"
-                    placeholder="Поиск по названию..."
-                    value={searchInput}
-                    onChange={function(e) { setSearchInput(e.target.value) }}
-                />
-                <button type="submit" className="btn btn-outline-secondary">Найти</button>
+            <div className="row g-3">
+                <div className="col-md-3">
+                    <div className="card p-3" style={{ position: 'sticky', top: '16px' }}>
 
-                <select
-                    className="form-select w-auto"
-                    value={category}
-                    onChange={function(e) { setCategory(e.target.value) }}
-                >
-                    <option value="">Все категории</option>
-                    {categories.map(function(cat) {
-                        return <option key={cat.id} value={cat.slug}>{cat.name}</option>
-                    })}
-                </select>
+                        <div className="mb-3">
+                            <label className="form-label fw-semibold mb-1">Поиск</label>
+                            <form onSubmit={handleSearch} className="d-flex gap-1">
+                                <input
+                                    type="text"
+                                    className="form-control form-control-sm"
+                                    placeholder="Название..."
+                                    value={searchInput}
+                                    onChange={function(e) { setSearchInput(e.target.value) }}
+                                />
+                                <button type="submit" className="btn btn-sm btn-outline-secondary">&#128269;</button>
+                            </form>
+                            {search && (
+                                <button
+                                    className="btn btn-link btn-sm p-0 mt-1 text-secondary"
+                                    onClick={function() { setSearch(''); setSearchInput('') }}
+                                >
+                                    Сбросить
+                                </button>
+                            )}
+                        </div>
 
-                <select
-                    className="form-select w-auto"
-                    value={tag}
-                    onChange={function(e) { setTag(e.target.value) }}
-                >
-                    <option value="">Все теги</option>
-                    {tags.map(function(t) {
-                        return <option key={t.id} value={t.slug}>{t.name}</option>
-                    })}
-                </select>
+                        <div className="mb-3">
+                            <label className="form-label fw-semibold mb-1">Теги</label>
+                            <div className="position-relative">
+                                <input
+                                    type="text"
+                                    className="form-control form-control-sm"
+                                    placeholder="Введите или выберите тег..."
+                                    value={tagInput}
+                                    onChange={function(e) {
+                                        setTagInput(e.target.value)
+                                        setShowSuggestions(true)
+                                        if (!e.target.value) setTag('')
+                                    }}
+                                    onFocus={function() { setShowSuggestions(true) }}
+                                    onBlur={function() {
+                                        setTimeout(function() { setShowSuggestions(false) }, 150)
+                                    }}
+                                />
+                                {showSuggestions && filteredSuggestions.length > 0 && (
+                                    <div
+                                        className="border rounded bg-white shadow-sm"
+                                        style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 1000 }}
+                                    >
+                                        {filteredSuggestions.map(function(t) {
+                                            return (
+                                                <div
+                                                    key={t.id}
+                                                    className="px-3 py-2 text-sm"
+                                                    style={{ cursor: 'pointer', fontSize: '14px' }}
+                                                    onMouseDown={function() { selectTag(t) }}
+                                                >
+                                                    #{t.name}
+                                                </div>
+                                            )
+                                        })}
+                                    </div>
+                                )}
+                            </div>
 
-                <select
-                    className="form-select w-auto"
-                    value={minLikes}
-                    onChange={function(e) { setMinLikes(e.target.value) }}
-                >
-                    <option value="">Любой рейтинг</option>
-                    <option value="1">1+ лайков</option>
-                    <option value="5">5+ лайков</option>
-                    <option value="10">10+ лайков</option>
-                    <option value="25">25+ лайков</option>
-                </select>
-            </form>
+                            {tag && (
+                                <div className="mt-2">
+                                    <span className="badge bg-dark me-1">#{tagInput}</span>
+                                    <button
+                                        className="btn btn-link btn-sm p-0 text-danger"
+                                        onClick={clearTag}
+                                        style={{ fontSize: '12px' }}
+                                    >
+                                        убрать
+                                    </button>
+                                </div>
+                            )}
 
-            <div ref={mapRef} id="map"></div>
+                            {!tag && tags.length > 0 && (
+                                <div className="mt-2">
+                                    <div className="text-muted mb-1" style={{ fontSize: '12px' }}>Популярные:</div>
+                                    <div className="d-flex flex-wrap gap-1">
+                                        {suggestedTags.map(function(t) {
+                                            return (
+                                                <span
+                                                    key={t.id}
+                                                    className="badge bg-secondary"
+                                                    style={{ cursor: 'pointer', fontSize: '12px' }}
+                                                    onClick={function() { selectTag(t) }}
+                                                >
+                                                    #{t.name}
+                                                </span>
+                                            )
+                                        })}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="mb-3">
+                            <label className="form-label fw-semibold mb-1">Категория</label>
+                            <select
+                                className="form-select form-select-sm"
+                                value={category}
+                                onChange={function(e) { setCategory(e.target.value) }}
+                            >
+                                <option value="">Все категории</option>
+                                {categories.map(function(cat) {
+                                    return <option key={cat.id} value={cat.slug}>{cat.name}</option>
+                                })}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label className="form-label fw-semibold mb-1">Рейтинг</label>
+                            <select
+                                className="form-select form-select-sm"
+                                value={minLikes}
+                                onChange={function(e) { setMinLikes(e.target.value) }}
+                            >
+                                <option value="">Любой</option>
+                                <option value="1">1+ лайков</option>
+                                <option value="5">5+ лайков</option>
+                                <option value="10">10+ лайков</option>
+                                <option value="25">25+ лайков</option>
+                            </select>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div className="col-md-9">
+                    <div ref={mapRef} style={{ height: '600px', borderRadius: '8px' }}></div>
+                </div>
+            </div>
         </>
     )
 }
