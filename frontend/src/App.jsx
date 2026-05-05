@@ -36,6 +36,13 @@ export default function App() {
                     <Route path="/create" element={<ProtectedRoute><CreatePost /></ProtectedRoute>} />
                     <Route path="/profile/:id" element={<Profile />} />
                     <Route path="/admin" element={<StaffRoute><Admin /></StaffRoute>} />
+                    <Route path="*" element={
+                        <div className="text-center mt-5">
+                            <h2>404</h2>
+                            <p className="text-muted">Страница не найдена</p>
+                            <a href="/" className="btn btn-dark mt-2">На главную</a>
+                        </div>
+                    } />
                 </Routes>
             </div>
         </>

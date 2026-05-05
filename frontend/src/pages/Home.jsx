@@ -52,13 +52,12 @@ export default function Home() {
         getCategories().then(function(data) { setCategories(data) })
         getTags().then(function(data) { setTags(data) })
 
-        if (user) {
-            map.on('click', function(e) {
-                const lat = e.latlng.lat.toFixed(6)
-                const lon = e.latlng.lng.toFixed(6)
-                navigate('/create?lat=' + lat + '&lon=' + lon)
-            })
-        }
+        map.on('click', function(e) {
+            if (!localStorage.getItem('token')) return
+            const lat = e.latlng.lat.toFixed(6)
+            const lon = e.latlng.lng.toFixed(6)
+            navigate('/create?lat=' + lat + '&lon=' + lon)
+        })
 
         return function() {
             if (mapInstanceRef.current) {

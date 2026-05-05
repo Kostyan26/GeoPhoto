@@ -19,6 +19,14 @@ export default function PostDetail() {
     const [activePhoto, setActivePhoto] = useState(0)
 
     useEffect(() => {
+        function onKey(e) {
+            if (e.key === 'Escape') setLightbox(null)
+        }
+        document.addEventListener('keydown', onKey)
+        return function() { document.removeEventListener('keydown', onKey) }
+    }, [])
+
+    useEffect(() => {
         getPost(id).then(function(data) {
             setPost(data)
             setLikesCount(parseInt(data.likes_count) || 0)
